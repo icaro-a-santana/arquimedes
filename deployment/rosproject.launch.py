@@ -20,6 +20,14 @@ def generate_launch_description():
 
         ),
         Node(
+            package='detector',
+            namespace='',
+            executable='detector_node',
+            name='detector_node',
+            arguments=['--ros-args','--log-level', 'info' ]
+
+        ),
+        Node(
             package='foxglove_bridge',
             namespace='',
             executable='foxglove_bridge',
