@@ -8,7 +8,15 @@ def generate_launch_description():
             namespace='',
             executable='image_getter_node',
             name='image_getter',
-            arguments=['--ros-args','--log-level', 'error' ]
+            arguments=['--ros-args','--log-level', 'info' ]
+
+        ),
+        Node(
+            package='image_processor',
+            namespace='',
+            executable='image_processor_node',
+            name='image_processor',
+            arguments=['--ros-args','--log-level', 'info' ]
 
         ),
         Node(
@@ -16,7 +24,7 @@ def generate_launch_description():
             namespace='',
             executable='foxglove_bridge',
             name='foxglove_bridge',
-            arguments=['--ros-args','--log-level', 'error' ],
+            arguments=['--ros-args','--log-level', 'info' ],
             output='both'
         ),
     ])
