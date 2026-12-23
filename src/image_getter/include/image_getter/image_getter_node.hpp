@@ -28,7 +28,7 @@ class ImageGetterNode : public rclcpp::Node
         cv::Mat frame_;
         std_msgs::msg::Header header_;
         sensor_msgs::msg::Image::SharedPtr message_;
-
+        const cv::Size image_size_{640, 480};
         
         void timer_callback();
         sensor_msgs::msg::Image::SharedPtr build_message();

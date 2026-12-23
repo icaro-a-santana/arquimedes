@@ -2,3 +2,7 @@ build/
 install/
 .vscode/
 log/
+venv/
+__pycache__/
+*.pyc
+yolo26n-pose_openvino_model/

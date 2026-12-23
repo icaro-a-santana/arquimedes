@@ -33,6 +33,11 @@ sensor_msgs::msg::Image::SharedPtr ImageGetterNode::build_message()
         return nullptr;
     }
 
+    if (frame_.size() != image_size_) 
+    {
+        cv::resize(frame_, frame_, image_size_, 0, 0, cv::INTER_LINEAR);
+    }
+
     // header building
     header_.stamp = this->get_clock()->now();
     header_.frame_id = "camera_optical_frame";
