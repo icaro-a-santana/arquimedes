@@ -24,7 +24,7 @@ class ModelsNode(Node):
         # Publishers and subscribers
         self.proc_image_pub_ = self.create_publisher(Image, '/image/infered', 10)
         self.proc_image_sub_ = self.create_subscription(Image, 
-                                '/input/image', self.proc_image_sub_callback, 1)
+                                '/input/image/raw', self.proc_image_sub_callback, 1)
 
         # Loop
         timer_period = 0.033

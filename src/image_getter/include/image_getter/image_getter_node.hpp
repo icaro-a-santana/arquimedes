@@ -1,9 +1,13 @@
 #include <memory>
-
 #include <rclcpp/rclcpp.hpp>
+
+#include <image_getter/image_driver.hpp>
+#include <image_getter/image_compressor.hpp>
+
 #include <sensor_msgs/msg/image.hpp>
+#include <sensor_msgs/msg/compressed_image.hpp>
 #include <std_msgs/msg/string.hpp>
-#include <cv_bridge/cv_bridge.h>
+
 #include <opencv2/opencv.hpp>
 
 class ImageGetterNode : public rclcpp::Node
@@ -14,13 +18,15 @@ class ImageGetterNode : public rclcpp::Node
             Node("image_getter_node"), 
             count_(0)
         {
-            publisher_ = this->create_publisher<sensor_msgs::msg::Image>("/input/image", 10);
+            raw_image_pub_ = this->create_publisher<sensor_msgs::msg::Image>("/input/image/raw", 10);
+            compressed_image_pub_ = this->create_publisher<sensor_msgs::msg::CompressedImage>("/input/image/compressed", 10);
         };
 
     private:
         // Publisher timer components 
         rclcpp::TimerBase::SharedPtr timer_;
-        rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr publisher_;
+        rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr raw_image_pub_;
+        rclcpp::Publisher<sensor_msgs::msg::CompressedImage>::SharedPtr compressed_image_pub_;
         size_t count_;
 
         // Image components
@@ -28,9 +34,12 @@ class ImageGetterNode : public rclcpp::Node
         cv::Mat frame_;
         std_msgs::msg::Header header_;
         sensor_msgs::msg::Image::SharedPtr message_;
-        const cv::Size image_size_{640, 480};
+        ImageDriver driver_;
+        ImageCompressor compressor_;
+        std::string compression_type_;
         
         void timer_callback();
         sensor_msgs::msg::Image::SharedPtr build_message();
-        bool connect_to_camera();
+        sensor_msgs::msg::Image::SharedPtr build_raw_image_message(cv::Mat image);
+        sensor_msgs::msg::CompressedImage::SharedPtr build_compressed_image_message(cv::Mat image);
 };

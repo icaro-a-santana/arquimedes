@@ -6,7 +6,7 @@ ImageProcessorNode::ImageProcessorNode() :
             Node("image_processor_node"), 
             count_(0)
         {   
-            raw_image_sub_ = this->create_subscription<sensor_msgs::msg::Image>("/input/image", 10, std::bind(&ImageProcessorNode::input_image_callback, this, std::placeholders::_1));
+            raw_image_sub_ = this->create_subscription<sensor_msgs::msg::Image>("/input/image/raw", 10, std::bind(&ImageProcessorNode::input_image_callback, this, std::placeholders::_1));
             processed_image_pub_ = this->create_publisher<sensor_msgs::msg::Image>("/image/processed", 10);
         };
 

@@ -4,60 +4,69 @@ using namespace std::chrono_literals;
 
 void ImageGetterNode::run()
 {
-    if (this->connect_to_camera() == false) 
+    if (driver_.connect_to_camera() == false) 
     {
+        RCLCPP_ERROR(this->get_logger(),"Failure when openning the camera");
         return;
-    } 
+    }
+
+    this->compression_type_ = this->declare_parameter("compression_type", "DCT");
+
     timer_ = this->create_wall_timer( 33ms, std::bind(&ImageGetterNode::timer_callback, this));
 
     RCLCPP_INFO(this->get_logger(), "%s Node initialized succesfully", this->get_name());
 };
 
 void ImageGetterNode::timer_callback()
-{
-    auto message_ = this->build_message();
-    if (message_ != nullptr)
-    {
-        publisher_->publish(*message_);
-    }
-};
-
-//builds image messages and its components
-sensor_msgs::msg::Image::SharedPtr ImageGetterNode::build_message()
-{
-    // frame building
-    cap_ >> frame_;
+{   
+    frame_ = this->driver_.acquire_image();
     if (frame_.empty())
     {
         RCLCPP_WARN(this->get_logger(), "Empty frame captured");
-        return nullptr;
+        return;
     }
 
-    if (frame_.size() != image_size_) 
+    auto raw_image_message_ = this->build_raw_image_message(frame_);
+    auto compressed_image_message_ = this->build_compressed_image_message(frame_);
+
+    if (raw_image_message_ != nullptr)
     {
-        cv::resize(frame_, frame_, image_size_, 0, 0, cv::INTER_LINEAR);
+        raw_image_pub_->publish(*raw_image_message_);
     }
 
+    if (compressed_image_message_ != nullptr)
+    {
+        compressed_image_pub_->publish(*compressed_image_message_);
+    }
+};
+
+sensor_msgs::msg::Image::SharedPtr ImageGetterNode::build_raw_image_message(const cv::Mat image)
+{
     // header building
     header_.stamp = this->get_clock()->now();
     header_.frame_id = "camera_optical_frame";
 
     // message building
-    message_ = cv_bridge::CvImage(header_, "bgr8", frame_).toImageMsg();
-    return message_;
+    auto message = cv_bridge::CvImage(header_, "bgr8", image).toImageMsg();
+    return message;
 };
 
-//brief connects with the device camera through cv_bridge
-bool ImageGetterNode::connect_to_camera()
+sensor_msgs::msg::CompressedImage::SharedPtr ImageGetterNode::build_compressed_image_message(const cv::Mat image)
 {
-    cap_.open(0, cv::CAP_V4L2);
-    if (!cap_.isOpened())
-    {
-        RCLCPP_ERROR(this->get_logger(),"Failure when openning the camera");
-        rclcpp::shutdown();
-        return false;
-    }
-    return true;
+    // encodes compressed image
+    this->compressor_ = ImageCompressor();
+    this->compressor_.set_compression_type(this->compression_type_);
+    auto comp_image = compressor_.compress_image(image);
+
+    // message building
+    auto message = std::make_shared<sensor_msgs::msg::CompressedImage>();
+
+    message->data = comp_image;
+    message->header.stamp = this->get_clock()->now();
+    message->format =  "jpeg";
+    message->header.frame_id = "camera_optical_frame";
+
+    return message;
 };
 
 int main(int argc, char * argv[])
