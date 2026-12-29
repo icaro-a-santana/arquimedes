@@ -24,7 +24,6 @@ class ImageCompressor
         // Compression parameters
         std::string compression_type_;
         std::string compression_extension_;
-        double compression_quality_;
         std::vector<int> comp_flags;
         std::vector<int> encode_config_;
         std::vector<unsigned char> comp_image_;
